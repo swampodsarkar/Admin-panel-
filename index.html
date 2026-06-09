@@ -256,11 +256,18 @@
 
       async function loadChannels() {
         try {
-          const base = window.location.origin === "null" || window.location.origin.startsWith("file://")
-            ? "http://localhost:3000"
-            : window.location.origin;
-          const res = await fetch(base + "/api/channels");
-          const json = await res.json();
+          const res = await fetch("/api/channels");
+          if (!res.ok) {
+            document.getElementById("channelId").nextElementSibling.textContent = "Server error: " + res.status;
+            return;
+          }
+          const text = await res.text();
+          let json;
+          try { json = JSON.parse(text); } catch (e) {
+            document.getElementById("channelId").nextElementSibling.textContent = "Invalid JSON from server (got HTML)";
+            console.error("Server returned HTML instead of JSON:", text.slice(0, 200));
+            return;
+          }
           const chans = json.channels || json || [];
           const sel = document.getElementById("channelId");
           const hint = sel.nextElementSibling;
